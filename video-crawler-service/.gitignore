@@ -105,3 +105,6 @@ Thumbs.db
 
 # Project specific
 downloads/
+data/*.db
+data/*.db-shm
+data/*.db-wal

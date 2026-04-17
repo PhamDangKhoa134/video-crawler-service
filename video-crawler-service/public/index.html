@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Facebook Reels Downloader</title>
+  <style>
+    :root {
+      --bg-1: #f6f8ff;
+      --bg-2: #eef5ef;
+      --ink: #15223a;
+      --ink-soft: #4d5b73;
+      --brand: #1f7a5b;
+      --brand-strong: #145540;
+      --surface: #ffffff;
+      --line: #d8e2ef;
+      --danger: #a12424;
+      --shadow: 0 14px 36px rgba(24, 40, 74, 0.12);
+      --radius-xl: 18px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 15% 10%, #ffffff 0%, #ffffff 20%, transparent 58%),
+        radial-gradient(circle at 85% 0%, #d8efdf 0%, #d8efdf 17%, transparent 52%),
+        linear-gradient(145deg, var(--bg-1), var(--bg-2));
+      padding: 22px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .hero {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin-bottom: 18px;
+      animation: fadeInUp .45s ease;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 30px;
+      line-height: 1.1;
+      letter-spacing: 0.2px;
+    }
+
+    .subtitle {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 15px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr auto;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .field.full {
+      grid-column: 1 / -1;
+    }
+
+    .field label {
+      font-size: 13px;
+      color: var(--ink-soft);
+      font-weight: 600;
+    }
+
+    .field input {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: #fff;
+      color: var(--ink);
+      padding: 12px 13px;
+      outline: none;
+      font-size: 14px;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .field textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      background: #fff;
+      color: var(--ink);
+      padding: 10px 12px;
+      outline: none;
+      font-size: 13px;
+      min-height: 70px;
+      resize: vertical;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: #77a9f6;
+      box-shadow: 0 0 0 3px rgba(84, 137, 233, 0.13);
+    }
+
+    .helper {
+      margin-top: 12px;
+      font-size: 13px;
+      color: var(--ink-soft);
+      background: #f7fbff;
+      border: 1px dashed #b9cee8;
+      border-radius: 10px;
+      padding: 10px 12px;
+      line-height: 1.45;
+    }
+
+    .btn {
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 12px 18px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .14s ease, box-shadow .2s ease, background .2s ease;
+      height: 44px;
+      align-self: end;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      color: #fff;
+      background: linear-gradient(135deg, var(--brand), #2a9270);
+      box-shadow: 0 8px 18px rgba(22, 101, 73, 0.22);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, var(--brand-strong), #197254);
+    }
+
+    .status {
+      margin-top: 14px;
+      min-height: 20px;
+      font-size: 14px;
+      color: var(--ink-soft);
+    }
+
+    .status.error {
+      color: var(--danger);
+      font-weight: 600;
+    }
+
+    .results {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 14px;
+      margin-top: 18px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      animation: fadeInUp .45s ease;
+    }
+
+    .thumb-wrap {
+      aspect-ratio: 16 / 9;
+      background: #e8eef8;
+      overflow: hidden;
+    }
+
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .content {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .title {
+      margin: 0;
+      font-size: 15px;
+      line-height: 1.35;
+      min-height: 42px;
+    }
+
+    .meta {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-soft);
+    }
+
+    .actions {
+      margin-top: auto;
+      display: flex;
+      gap: 8px;
+    }
+
+    .actions .btn {
+      flex: 1;
+      height: 38px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .btn-outline {
+      background: #fff;
+      border: 1px solid #adc4e8;
+      color: #1d5da7;
+    }
+
+    .btn-outline:hover {
+      background: #f4f8fe;
+    }
+
+    .btn-download {
+      color: #fff;
+      background: linear-gradient(135deg, #1f7a5b, #27986f);
+    }
+
+    .btn-upload {
+      color: #fff;
+      background: linear-gradient(135deg, #1f5f7a, #277f98);
+    }
+
+    .btn-upload:hover {
+      background: linear-gradient(135deg, #194b61, #216e85);
+    }
+
+    .btn-download[disabled] {
+      opacity: 0.62;
+      cursor: not-allowed;
+      filter: grayscale(0.2);
+    }
+
+    .empty {
+      margin-top: 12px;
+      color: var(--ink-soft);
+      font-size: 14px;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (max-width: 760px) {
+      body {
+        padding: 14px;
+      }
+
+      h1 {
+        font-size: 24px;
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .btn.btn-primary {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <section class="hero">
+      <h1>Facebook Reels Downloader</h1>
+      <p class="subtitle">Nhập link profile reels + số lượng video để lấy danh sách, xem thumbnail và tải từng video.</p>
+
+      <form id="reel-form" class="form-grid">
+        <div class="field">
+          <label for="profileUrl">Link profile reels</label>
+          <input
+            id="profileUrl"
+            name="profileUrl"
+            type="url"
+            placeholder="https://www.facebook.com/NhiVlogs/reels/"
+            required
+          />
+        </div>
+
+        <div class="field">
+          <label for="limit">Số lượng video</label>
+          <input id="limit" name="limit" type="number" min="1" max="100" value="6" required />
+        </div>
+
+        <div class="field full">
+          <label for="cookie">Cookie Facebook (khuyến nghị dùng tài khoản phụ)</label>
+          <textarea id="cookie" name="cookie" placeholder="c_user=...; xs=...; fr=...;"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="submitBtn">Lấy danh sách</button>
+      </form>
+
+      <div class="helper">
+        Cách lấy cookie: đăng nhập Facebook bằng tài khoản phụ, nhấn F12 (Developer Tools) -> tab Application/Storage -> Cookies -> chọn https://www.facebook.com -> copy các cặp key=value (ít nhất c_user và xs), ghép dạng "key1=value1; key2=value2; ..." rồi dán vào ô cookie.
+      </div>
+
+      <div style="margin-top: 10px; display: flex; justify-content: flex-end;">
+        <button type="button" class="btn btn-download" id="downloadAllBtn" disabled>Tải hết video</button>
+        <button type="button" class="btn btn-outline" id="downloadCaptionsBtn" style="margin-left: 8px;" disabled>Tải captions Excel</button>
+        <button type="button" class="btn btn-upload" id="pushHubBtn" style="margin-left: 8px;" disabled>Đẩy lên Video Hub</button>
+      </div>
+
+      <div id="hubAuthPanel" style="display: none; margin-top: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: #f8fcff;">
+        <div class="field" style="margin-bottom: 8px;">
+          <label for="hubAuthInput">Authorization token (Bearer)</label>
+          <input id="hubAuthInput" type="password" placeholder="Nhập token hoặc Bearer token" autocomplete="off" />
+        </div>
+        <div style="display: flex; justify-content: flex-end; gap: 8px;">
+          <button type="button" class="btn btn-outline" id="hubAuthCancelBtn">Hủy</button>
+          <button type="button" class="btn btn-upload" id="hubAuthSubmitBtn">Bắt đầu đẩy</button>
+        </div>
+      </div>
+
+      <p id="status" class="status"></p>
+    </section>
+
+    <section>
+      <div id="results" class="results"></div>
+      <p id="empty" class="empty">Chưa có dữ liệu. Hãy nhập thông tin và bấm "Lấy danh sách".</p>
+    </section>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>
